@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>unblokked</title>
+<title>unbl0kker</title>
 <style>
 :root {
   --bg: #0a0a0f; --surface: #12121a; --card: #1a1a26; --card-hover: #22223a;
@@ -228,7 +228,7 @@ footer { text-align: center; padding: 2rem 0; color: var(--muted); font-size: 0.
 <nav class="topnav">
   <div class="topnav-left">
     <button class="hamburger" onclick="document.getElementById('mobileMenu').classList.add('show')">☰</button>
-    <span class="topnav-logo" onclick="goHome()">unblokked.</span>
+    <span class="topnav-logo" onclick="goHome()">unbl0kker.</span>
     <div class="topnav-tabs">
       <button class="active" id="tab-proxies" onclick="showSection('proxies')">Proxies</button>
       <button id="tab-chat" onclick="showSection('chat')">Chat</button>
@@ -590,9 +590,7 @@ window.showSection = function(id) {
     const el = document.getElementById(`section-${s}`);
     if (el) el.style.display = s === id ? 'block' : 'none';
   });
-  // Hero only on proxies list
   document.getElementById('heroSection').style.display = (id === 'proxies') ? 'block' : 'none';
-  // Update tabs
   document.querySelectorAll('.topnav-tabs button').forEach(b => b.classList.remove('active'));
   const tab = document.getElementById(`tab-${id}`);
   if (tab) tab.classList.add('active');
@@ -873,7 +871,7 @@ window.approveSuggestion = async function(id) {
     }
     await update(sRef, { status: "approved" });
     const roleSnap = await get(ref(db, `users/${s.submittedBy}/role`));
-    if (roleSnap.val() === 'user' || roleSnap.val() === null) await update(ref(db, `users/${s.submittedBy}/role`), 'helper');
+    if (roleSnap.val() === 'user' || roleSnap.val() === null) await update(ref(db, `users/${s.submittedBy}`), { role: 'helper' });
     await refreshProxies();
   } catch (e) { alert('Error: ' + e.message); }
 };
@@ -886,17 +884,17 @@ window.rejectSuggestion = async function(id) {
 window.banUser = async function() {
   const uid = document.getElementById('banUid').value.trim();
   if (!uid) return;
-  try { await update(ref(db, `users/${uid}/banned`), true); document.getElementById('banUid').value = ''; alert('Banned.'); } catch (e) { alert(e.message); }
+  try { await update(ref(db, `users/${uid}`), { banned: true }); document.getElementById('banUid').value = ''; alert('Banned.'); } catch (e) { alert(e.message); }
 };
 window.makeAdmin = async function() {
   const uid = document.getElementById('adminUid').value.trim();
   if (!uid) return;
-  try { await update(ref(db, `users/${uid}/role`), 'admin'); document.getElementById('adminUid').value = ''; } catch (e) { alert(e.message); }
+  try { await update(ref(db, `users/${uid}`), { role: 'admin' }); document.getElementById('adminUid').value = ''; } catch (e) { alert(e.message); }
 };
 window.removeAdmin = async function() {
   const uid = document.getElementById('adminUid').value.trim();
   if (!uid) return;
-  try { await update(ref(db, `users/${uid}/role`), 'user'); document.getElementById('adminUid').value = ''; } catch (e) { alert(e.message); }
+  try { await update(ref(db, `users/${uid}`), { role: 'user' }); document.getElementById('adminUid').value = ''; } catch (e) { alert(e.message); }
 };
 
 // ─── INIT ─────────────────────────────────────────────────
