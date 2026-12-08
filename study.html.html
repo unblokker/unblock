@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixelated</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background: #0a0a0f;
+    font-family: 'Courier New', monospace;
+    color: #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(rgba(120,0,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,0,255,.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridPulse 5s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes gridPulse {
+    0%,100% { opacity:.3; }
+    50% { opacity:.7; }
+  }
+
+  /* ─── TAB BAR ─── */
+  .tab-bar {
+    display: flex;
+    align-items: flex-end;
+    padding: 8px 8px 0;
+    background: rgba(10,10,18,.95);
+    gap: 4px;
+    z-index: 100;
+    flex-shrink: 0;
+  }
+
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(30,30,50,.4);
+    border: 1px solid rgba(120,0,255,.15);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    cursor: pointer;
+    font-size: 12px;
+    max-width: 180px;
+    min-width: 100px;
+    transition: all .2s ease;
+    position: relative;
+    user-select: none;
+  }
+
+  .tab.active {
+    background: rgba(30,30,55,.9);
+    border-color: rgba(120,0,255,.4);
+    box-shadow: 0 -2px 12px rgba(124,58,237,.15) inset;
+  }
+
+  .tab:hover:not(.active) {
+    background: rgba(40,40,65,.6);
+  }
+
+  .tab .tab-title {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tab .tab-close {
+    width: 16px; height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #666;
+    transition: all .15s;
+    flex-shrink: 0;
+  }
+
+  .tab .tab-close:hover {
+    background: rgba(255,80,80,.2);
+    color: #ff6b6b;
+  }
+
+  .tab-add {
+    width: 28px; height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    color: #888;
+    transition: all .2s;
+    flex-shrink: 0;
+    margin-bottom: 2px;
+  }
+
+  .tab-add:hover {
+    background: rgba(124,58,237,.2);
+    color: #fff;
+  }
+
+  /* ─── URL BAR ─── */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(15,15,25,.95);
+    border-bottom: 1px solid rgba(120,0,255,.2);
+    z-index: 100;
+    flex-shrink: 0;
+  }
+
+  .logo {
+    font-size: 14px;
+    font-weight: bold;
+    background: linear-gradient(135deg, #a855f7, #6366f1, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .bar-input {
+    flex: 1;
+    position: relative;
+  }
+
+  .bar-input input {
+    width: 100%;
+    padding: 9px 14px;
+    background: rgba(30,30,50,.6);
+    border: 1px solid rgba(120,0,255,.2);
+    border-radius: 8px;
+    color: #e0e0e0;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: all .3s ease;
+  }
+
+  .bar-input input:focus {
+    border-color: rgba(120,0,255,.6);
+    box-shadow: 0 0 20px rgba(124,58,237,.15);
+  }
+
+  .bar-input input::placeholder { color: #555; }
+
+  .btn {
+    padding: 9px 18px;
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all .25s ease;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(124,58,237,.4);
+  }
+
+  .btn-ghost {
+    padding: 9px 12px;
+    background: rgba(30,30,50,.6);
+    border: 1px solid rgba(120,0,255,.2);
+    border-radius: 8px;
+    color: #aaa;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .25s ease;
+    flex-shrink: 0;
+  }
+
+  .btn-ghost:hover {
+    border-color: rgba(120,0,255,.5);
+    color: #fff;
+  }
+
+  /* ─── CONTENT AREA ─── */
+  .content {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* ─── NEW TAB (homepage) ─── */
+  .newtab {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    z-index: 50;
+    transition: opacity .4s ease, transform .4s ease;
+  }
+
+  .newtab.hidden {
+    opacity: 0;
+    transform: scale(.96);
+    pointer-events: none;
+  }
+
+  .clock {
+    font-size: 64px;
+    font-weight: bold;
+    background: linear-gradient(135deg, #a855f7, #6366f1, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 4px;
+  }
+
+  .date {
+    font-size: 14px;
+    color: #666;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .search-box {
+    width: 100%;
+    max-width: 520px;
+    position: relative;
+  }
+
+  .search-box::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: linear-gradient(90deg, #a855f7, #06b6d4);
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .search-box:focus-within::after { width: 100%; }
+
+  .search-box input {
+    width: 100%;
+    padding: 13px 18px;
+    background: rgba(30,30,50,.5);
+    border: 1px solid rgba(120,0,255,.2);
+    border-radius: 12px;
+    color: #e0e0e0;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: all .3s ease;
+  }
+
+  .search-box input:focus {
+    border-color: rgba(120,0,255,.6);
+    box-shadow: 0 0 30px rgba(124,58,237,.2);
+  }
+
+  .search-box input::placeholder { color: #555; }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 76px);
+    gap: 14px;
+  }
+
+  .tile {
+    width: 76px; height: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: rgba(30,30,50,.4);
+    border: 1px solid rgba(120,0,255,.15);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all .25s ease;
+    color: #aaa;
+    font-size: 10px;
+  }
+
+  .tile:hover {
+    background: rgba(124,58,237,.15);
+    border-color: rgba(120,0,255,.5);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(124,58,237,.2);
+  }
+
+  .tile .icon { font-size: 26px; }
+
+  /* ─── IFRAME ─── */
+  .frame-wrap {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(.98);
+    transition: opacity .4s ease, transform .4s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+  }
+
+  .frame-wrap.visible {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: all;
+  }
+
+  .frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #fff;
+  }
+
+  /* Loader */
+  .loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10,10,15,.85);
+    backdrop-filter: blur(4px);
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+  }
+
+  .loader.active { opacity: 1; pointer-events: all; }
+
+  .pixels {
+    display: grid;
+    grid-template-columns: repeat(3, 14px);
+    gap: 6px;
+  }
+
+  .pixels span {
+    width: 14px; height: 14px;
+    background: #7c3aed;
+    border-radius: 2px;
+    animation: pixelBounce 1s ease-in-out infinite;
+  }
+
+  .pixels span:nth-child(1) { animation-delay: 0s; }
+  .pixels span:nth-child(2) { animation-delay: .1s; }
+  .pixels span:nth-child(3) { animation-delay: .2s; }
+  .pixels span:nth-child(4) { animation-delay: .3s; }
+  .pixels span:nth-child(5) { animation-delay: .4s; }
+  .pixels span:nth-child(6) { animation-delay: .5s; }
+  .pixels span:nth-child(7) { animation-delay: .6s; }
+  .pixels span:nth-child(8) { animation-delay: .7s; }
+  .pixels span:nth-child(9) { animation-delay: .8s; }
+
+  @keyframes pixelBounce {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(.3); opacity: .2; }
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    padding: 10px 24px;
+    background: rgba(15,15,25,.95);
+    border: 1px solid rgba(120,0,255,.4);
+    border-radius: 8px;
+    font-size: 12px;
+    z-index: 200;
+    transition: transform .4s cubic-bezier(.4,0,.2,1);
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Tab Bar -->
+<div class="tab-bar" id="tabBar">
+  <div class="tab-add" id="tabAdd" title="New tab">+</div>
+</div>
+
+<!-- URL Bar -->
+<div class="bar">
+  <span class="logo" id="logoBtn">▓▒░ Pixelated</span>
+  <button class="btn-ghost" id="backBtn">←</button>
+  <div class="bar-input">
+    <input type="text" id="barInput" placeholder="Enter URL…" autocomplete="off">
+  </div>
+  <button class="btn" id="goBtn">LOAD</button>
+</div>
+
+<!-- Content -->
+<div class="content">
+  <!-- New Tab Page -->
+  <div class="newtab" id="newtab">
+    <div class="clock" id="clock">00:00</div>
+    <div class="date" id="dateStr"></div>
+    <div class="search-box">
+      <input type="text" id="homeInput" placeholder="Enter a URL to proxy…" autocomplete="off">
+    </div>
+    <div class="tiles">
+      <div class="tile" data-url="https://search.brave.com/ask"><span class="icon">🔍</span>Brave Ask</div>
+      <div class="tile" data-url="https://www.google.com"><span class="icon">🌐</span>Google</div>
+      <div class="tile" data-url="https://github.com"><span class="icon">🐙</span>GitHub</div>
+      <div class="tile" data-url="https://youtube.com"><span class="icon">▶️</span>YouTube</div>
+    </div>
+  </div>
+
+  <!-- Iframe -->
+  <div class="frame-wrap" id="frameWrap">
+    <iframe id="frame" referrerpolicy="no-referrer"></iframe>
+    <div class="loader" id="loader">
+      <div class="pixels">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PROXY_PREFIX = 'https://tool.doriswel.com/sj2/p/en6600sj/c741464u/';
+
+const tabBar   = document.getElementById('tabBar');
+const tabAdd   = document.getElementById('tabAdd');
+const newtab   = document.getElementById('newtab');
+const frame    = document.getElementById('frame');
+const wrap     = document.getElementById('frameWrap');
+const loader   = document.getElementById('loader');
+const toast    = document.getElementById('toast');
+const barInput = document.getElementById('barInput');
+const homeInput= document.getElementById('homeInput');
+const clockEl  = document.getElementById('clock');
+const dateEl   = document.getElementById('dateStr');
+
+// ─── TAB STATE ───
+let tabs = [{ id: 1, url: null, title: 'New Tab' }];
+let activeTab = 1;
+let nextId = 2;
+
+function renderTabs() {
+  tabBar.querySelectorAll('.tab').forEach(t => t.remove());
+  tabs.forEach(tab => {
+    const el = document.createElement('div');
+    el.className = 'tab' + (tab.id === activeTab ? ' active' : '');
+    el.innerHTML = `<span class="tab-title">${tab.title}</span><span class="tab-close">×</span>`;
+    el.addEventListener('click', e => {
+      if (e.target.classList.contains('tab-close')) {
+        closeTab(tab.id);
+      } else {
+        switchTab(tab.id);
+      }
+    });
+    tabBar.insertBefore(el, tabAdd);
+  });
+}
+
+function addTab(url = null) {
+  const id = nextId++;
+  tabs.push({ id, url, title: url ? domain(url) : 'New Tab' });
+  activeTab = id;
+  renderTabs();
+  if (url) {
+    load(url, id);
+  } else {
+    showHome();
+  }
+}
+
+function closeTab(id) {
+  const idx = tabs.findIndex(t => t.id === id);
+  if (idx === -1) return;
+  tabs.splice(idx, 1);
+  if (tabs.length === 0) {
+    tabs.push({ id: nextId++, url: null, title: 'New Tab' });
+    activeTab = tabs[0].id;
+    showHome();
+  } else if (activeTab === id) {
+    activeTab = tabs[Math.min(idx, tabs.length - 1)].id;
+    const t = tabs.find(t => t.id === activeTab);
+    if (t.url) { load(t.url, activeTab); } else { showHome(); }
+  }
+  renderTabs();
+}
+
+function switchTab(id) {
+  activeTab = id;
+  renderTabs();
+  const t = tabs.find(t => t.id === id);
+  if (t.url) { load(t.url, id); } else { showHome(); }
+}
+
+function domain(url) {
+  try { return new URL(url).hostname.replace('www.',''); } catch { return url; }
+}
+
+// ─── NAVIGATION ───
+function normalizeUrl(raw) {
+  let url = raw.trim();
+  if (!url) return null;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  return url;
+}
+
+function showToast(msg, ms = 3000) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), ms);
+}
+
+function load(url, tabId) {
+  const target = normalizeUrl(url);
+  if (!target) return;
+  tabId = tabId || activeTab;
+
+  newtab.classList.add('hidden');
+  wrap.classList.add('visible');
+  loader.classList.add('active');
+  barInput.value = target;
+
+  const proxied = PROXY_PREFIX + encodeURIComponent(target);
+  frame.src = proxied;
+  showToast('→ ' + target);
+
+  const tab = tabs.find(t => t.id === tabId);
+  if (tab) {
+    tab.url = target;
+    tab.title = domain(target);
+    renderTabs();
+  }
+}
+
+function showHome() {
+  newtab.classList.remove('hidden');
+  wrap.classList.remove('visible');
+  frame.src = 'about:blank';
+  barInput.value = '';
+  homeInput.focus();
+}
+
+// ─── CLOCK ───
+function tick() {
+  const now = new Date();
+  clockEl.textContent = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  dateEl.textContent = now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+}
+tick();
+setInterval(tick, 1000);
+
+// ─── EVENTS ───
+frame.addEventListener('load', () => loader.classList.remove('active'));
+
+tabAdd.addEventListener('click', () => addTab());
+document.getElementById('goBtn').addEventListener('click', () => load(barInput.value));
+barInput.addEventListener('keydown', e => { if (e.key === 'Enter') load(barInput.value); });
+homeInput.addEventListener('keydown', e => { if (e.key === 'Enter') load(homeInput.value); });
+
+document.querySelectorAll('.tile').forEach(t => {
+  t.addEventListener('click', () => load(t.dataset.url));
+});
+
+document.getElementById('backBtn').addEventListener('click', showHome);
+document.getElementById('logoBtn').addEventListener('click', showHome);
+
+// Init
+renderTabs();
+showHome();
+</script>
+</body>
+</html>   
