@@ -289,7 +289,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-ap
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import{getFirestore,collection,doc,addDoc,getDoc,onSnapshot,query,orderBy,serverTimestamp,limit as fbLimit,setDoc,updateDoc,deleteDoc,getDocs}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8",authDomain:"accountgame-af382.firebaseapp.com",projectId:"accountgame-af382",storageBucket:"accountgame-af382.firebasestorage.app",messagingSenderId:"1082208328031",appId:"1:1082208328031:web:fdf8e550933a83eab07eea",measurementId:"G-CN8REWHRN0"};
-const GEMINI_API_KEY="GEMINI_API_KEY";
+const GEMINI_API_KEY="__GEMINI_API_KEY__";
 const GEMINI_MODEL="gemini-3.5-flash-lite";
 const GEMINI_ENDPOINT=`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const app=initializeApp(firebaseConfig);
