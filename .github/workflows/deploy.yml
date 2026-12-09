@@ -20,7 +20,7 @@ jobs:
 
       - name: Inject API key
         run: |
-          sed -i "s/__GEMINI_API_KEY__/${{ secrets.GEMINI_API_KEY }}/" unblock/study.html
+          sed -i "s/__GEMINI_API_KEY__/${{ secrets.GEMINI_API_KEY }}/" study.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
