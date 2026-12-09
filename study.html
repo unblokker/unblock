@@ -330,9 +330,9 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
- import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
- import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
- import { getFirestore, collection, doc, addDoc, getDoc, onSnapshot, query, orderBy, serverTimestamp, limit as fbLimit, setDoc, updateDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, getDoc, onSnapshot, query, orderBy, serverTimestamp, limit as fbLimit, setDoc, updateDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8",
@@ -532,7 +532,7 @@ const PROXY_PREFIX = 'https://tool.doriswel.com/sj2/p/en6600sj/c741464u/';
   warm.style.cssText = 'position:fixed;width:0;height:0;border:none;opacity:0;pointer-events:none;';
   warm.src = 'https://tool.doriswel.com';
   document.body.appendChild(warm);
-  setTimeout(() => { warm.remove(); }, 25000);
+  setTimeout(() => { warm.remove(); }, 10000);
 })();
 
 let tabs = [{ id: 1, url: null, title: 'New Tab', type: 'home' }];
