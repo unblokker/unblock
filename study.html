@@ -16,9 +16,14 @@
   .auth-box { width: 100%; max-width: 380px; padding: 36px 30px; background: rgba(20,20,35,.95); border: 1px solid rgba(120,0,255,.3); border-radius: 16px; box-shadow: 0 0 60px rgba(124,58,237,.15); }
   .auth-box h2 { font-size: 20px; background: linear-gradient(135deg, #a855f7, #6366f1, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px; letter-spacing: 2px; }
   .auth-box p { font-size: 12px; color: #666; margin-bottom: 24px; }
-  .auth-box input { width: 100%; padding: 11px 14px; background: rgba(30,30,50,.6); border: 1px solid rgba(120,0,255,.2); border-radius: 8px; color: #e0e0e0; font-family: inherit; font-size: 13px; outline: none; margin-bottom: 12px; }
+  .auth-box input[type="text"], .auth-box input[type="email"], .auth-box input[type="password"] { width: 100%; padding: 11px 14px; background: rgba(30,30,50,.6); border: 1px solid rgba(120,0,255,.2); border-radius: 8px; color: #e0e0e0; font-family: inherit; font-size: 13px; outline: none; margin-bottom: 12px; }
   .auth-box input:focus { border-color: rgba(120,0,255,.6); }
   .auth-box input::placeholder { color: #555; }
+  .auth-avatar-upload { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .auth-avatar-preview { width: 48px; height: 48px; border-radius: 10px; background: rgba(30,30,50,.6); border: 1px solid rgba(120,0,255,.2); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; overflow: hidden; transition: border-color .2s; }
+  .auth-avatar-preview:hover { border-color: rgba(120,0,255,.6); }
+  .auth-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .auth-avatar-upload span { font-size: 11px; color: #666; }
   .auth-btn { width: 100%; padding: 11px; background: linear-gradient(135deg, #7c3aed, #4f46e5); border: none; border-radius: 8px; color: #fff; font-family: inherit; font-size: 13px; font-weight: bold; cursor: pointer; letter-spacing: 1px; transition: all .25s; }
   .auth-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,58,237,.4); }
   .auth-toggle { text-align: center; margin-top: 16px; font-size: 12px; color: #666; }
@@ -76,7 +81,9 @@
   .channel.active { background: rgba(124,58,237,.15); color: #fff; border-left: 2px solid #7c3aed; }
   .chat-sidebar .sidebar-spacer { flex: 1; }
   .chat-profile { padding: 10px 14px; border-top: 1px solid rgba(120,0,255,.15); display: flex; align-items: center; gap: 8px; }
-  .chat-profile .avatar { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #7c3aed, #4f46e5); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; color: #fff; flex-shrink: 0; }
+  .chat-profile .avatar { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #7c3aed, #4f46e5); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; color: #fff; flex-shrink: 0; overflow: hidden; cursor: pointer; position: relative; }
+  .chat-profile .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .chat-profile .avatar .avatar-cam { position: absolute; bottom: 0; right: 0; font-size: 10px; background: rgba(0,0,0,.6); border-radius: 4px 0 8px 0; padding: 1px 2px; }
   .chat-profile .profile-info { flex: 1; min-width: 0; }
   .chat-profile .profile-name { font-size: 12px; color: #e0e0e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chat-profile .profile-role { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
@@ -88,12 +95,13 @@
   .chat-main { flex: 1; display: flex; flex-direction: column; }
   .chat-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid rgba(120,0,255,.2); background: rgba(15,15,25,.95); }
   .chat-header h3 { font-size: 14px; color: #a855f7; letter-spacing: 1px; }
-  .chat-header .close-chat { cursor: pointer; color: #666; font-size: 18px; transition: color .2s; }
-  .chat-header .close-chat:hover { color: #ff6b6b; }
   .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .chat-messages::-webkit-scrollbar { width: 6px; }
   .chat-messages::-webkit-scrollbar-thumb { background: rgba(120,0,255,.3); border-radius: 3px; }
-  .msg { max-width: 70%; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; word-wrap: break-word; }
+  .msg { max-width: 75%; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; word-wrap: break-word; display: flex; gap: 8px; }
+  .msg .msg-avatar { width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, #7c3aed, #4f46e5); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: #fff; flex-shrink: 0; overflow: hidden; }
+  .msg .msg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .msg .msg-body { flex: 1; min-width: 0; }
   .msg .msg-user { font-size: 10px; margin-bottom: 3px; }
   .msg .msg-user .role-badge { font-size: 9px; padding: 1px 5px; border-radius: 3px; margin-left: 5px; }
   .msg .msg-user .role-badge.owner { background: rgba(255,50,50,.2); color: #ff6b6b; }
@@ -110,12 +118,35 @@
   .chat-send { padding: 10px 18px; background: linear-gradient(135deg, #7c3aed, #4f46e5); border: none; border-radius: 8px; color: #fff; font-family: inherit; font-size: 12px; font-weight: bold; cursor: pointer; transition: all .2s; }
   .chat-send:hover { box-shadow: 0 4px 14px rgba(124,58,237,.4); }
 
+  .ai-panel { position: absolute; inset: 0; display: flex; flex-direction: column; z-index: 62; opacity: 0; pointer-events: none; transition: opacity .3s ease; background: rgba(10,10,18,.98); }
+  .ai-panel.active { opacity: 1; pointer-events: all; }
+  .ai-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid rgba(6,182,212,.3); background: rgba(15,15,25,.95); }
+  .ai-header h3 { font-size: 14px; color: #06b6d4; letter-spacing: 1px; }
+  .ai-header .ai-model { font-size: 10px; color: #666; }
+  .ai-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .ai-messages::-webkit-scrollbar { width: 6px; }
+  .ai-messages::-webkit-scrollbar-thumb { background: rgba(6,182,212,.3); border-radius: 3px; }
+  .ai-msg { max-width: 80%; padding: 12px 16px; border-radius: 12px; font-size: 13px; line-height: 1.6; word-wrap: break-word; white-space: pre-wrap; }
+  .ai-msg.user { background: rgba(124,58,237,.2); border: 1px solid rgba(124,58,237,.3); align-self: flex-end; }
+  .ai-msg.assistant { background: rgba(6,182,212,.1); border: 1px solid rgba(6,182,212,.25); align-self: flex-start; }
+  .ai-msg .ai-sender { font-size: 10px; margin-bottom: 4px; opacity: .6; }
+  .ai-msg.assistant .ai-sender { color: #06b6d4; }
+  .ai-msg.user .ai-sender { color: #a855f7; }
+  .ai-input-row { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid rgba(6,182,212,.2); background: rgba(15,15,25,.95); }
+  .ai-input-row input { flex: 1; padding: 10px 14px; background: rgba(30,30,50,.6); border: 1px solid rgba(6,182,212,.2); border-radius: 8px; color: #e0e0e0; font-family: inherit; font-size: 13px; outline: none; }
+  .ai-input-row input:focus { border-color: rgba(6,182,212,.6); }
+  .ai-input-row input::placeholder { color: #555; }
+  .ai-send { padding: 10px 18px; background: linear-gradient(135deg, #06b6d4, #4f46e5); border: none; border-radius: 8px; color: #fff; font-family: inherit; font-size: 12px; font-weight: bold; cursor: pointer; transition: all .2s; }
+  .ai-send:hover { box-shadow: 0 4px 14px rgba(6,182,212,.4); }
+  .ai-send:disabled { opacity: .5; cursor: not-allowed; }
+  .ai-loading { font-size: 11px; color: #06b6d4; padding: 4px 0; }
+  .ai-loading::after { content: ''; animation: dots 1.5s infinite; }
+  @keyframes dots { 0%{content:''} 25%{content:'.'} 50%{content:'..'} 75%{content:'...'} }
+
   .admin-panel { position: absolute; inset: 0; display: flex; flex-direction: column; z-index: 65; opacity: 0; pointer-events: none; transition: opacity .3s ease; background: rgba(10,10,18,.98); }
   .admin-panel.active { opacity: 1; pointer-events: all; }
   .admin-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid rgba(255,80,80,.3); background: rgba(15,15,25,.95); }
   .admin-header h3 { font-size: 14px; color: #ff6b6b; letter-spacing: 1px; }
-  .admin-header .close-admin { cursor: pointer; color: #666; font-size: 18px; transition: color .2s; }
-  .admin-header .close-admin:hover { color: #ff6b6b; }
   .admin-body { flex: 1; overflow-y: auto; padding: 20px; }
   .admin-section { margin-bottom: 24px; }
   .admin-section h4 { font-size: 12px; color: #a855f7; margin-bottom: 10px; letter-spacing: 1px; }
@@ -150,6 +181,8 @@
 
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); padding: 10px 24px; background: rgba(15,15,25,.95); border: 1px solid rgba(120,0,255,.4); border-radius: 8px; font-size: 12px; z-index: 200; transition: transform .4s cubic-bezier(.4,0,.2,1); white-space: nowrap; }
   .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .hidden-input { display: none; }
 </style>
 </head>
 <body>
@@ -164,6 +197,11 @@
     <h2>▓▒░ PIXELATED</h2>
     <p id="authSubtitle">Sign in to use Chat</p>
     <div class="auth-error" id="authError"></div>
+    <div class="auth-avatar-upload" id="avatarUploadRow" style="display:none">
+      <div class="auth-avatar-preview" id="authAvatarPreview">📷</div>
+      <span>Click to upload avatar</span>
+      <input type="file" id="authAvatarInput" accept="image/*" class="hidden-input">
+    </div>
     <input type="text" id="authName" placeholder="Username" autocomplete="off" style="display:none">
     <input type="email" id="authEmail" placeholder="Email" autocomplete="off">
     <input type="password" id="authPass" placeholder="Password" autocomplete="off">
@@ -189,7 +227,7 @@
     <div class="search-box"><input type="text" id="homeInput" placeholder="Enter a URL or pixelated://chat" autocomplete="off"></div>
     <div class="tiles">
       <div class="tile" id="chatTile"><span class="icon">💬</span>Chat</div>
-      <div class="tile soon" id="aiTile"><span class="icon">🤖</span>AI<br><small style="font-size:9px;color:#666">coming soon</small></div>
+      <div class="tile" id="aiTile"><span class="icon">🤖</span>Pixel AI</div>
       <div class="tile hidden" id="adminTile"><span class="icon">⚙️</span>Admin</div>
     </div>
   </div>
@@ -204,18 +242,21 @@
       <div class="channel" data-ch="random"># random</div>
       <div class="sidebar-spacer"></div>
       <div class="chat-profile">
-        <div class="avatar" id="profileAvatar">?</div>
+        <div class="avatar" id="profileAvatar" title="Click to change avatar">
+          <span id="profileAvatarText">?</span>
+          <span class="avatar-cam">📷</span>
+        </div>
         <div class="profile-info">
           <div class="profile-name" id="profileName">User</div>
           <div class="profile-role user" id="profileRole">user</div>
         </div>
         <span class="signout-btn" id="signoutBtn">out</span>
       </div>
+      <input type="file" id="profileAvatarInput" accept="image/*" class="hidden-input">
     </div>
     <div class="chat-main">
       <div class="chat-header">
         <h3 id="chatChannelName">💬 #general</h3>
-        <span class="close-chat" id="closeChat">✕</span>
       </div>
       <div class="chat-messages" id="chatMessages"></div>
       <div class="chat-input-row">
@@ -225,10 +266,23 @@
     </div>
   </div>
 
+  <div class="ai-panel" id="aiPanel">
+    <div class="ai-header">
+      <h3>🤖 PIXEL AI</h3>
+      <span class="ai-model">gemini-3.5-flash-lite</span>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-msg assistant"><div class="ai-sender">PIXEL</div>Hey! I'm Pixel AI. Ask me anything.</div>
+    </div>
+    <div class="ai-input-row">
+      <input type="text" id="aiInput" placeholder="Ask Pixel AI anything…" autocomplete="off">
+      <button class="ai-send" id="aiSend">ASK</button>
+    </div>
+  </div>
+
   <div class="admin-panel" id="adminPanel">
     <div class="admin-header">
       <h3>⚙️ ADMIN PANEL</h3>
-      <span class="close-admin" id="closeAdmin">✕</span>
     </div>
     <div class="admin-body">
       <div class="admin-section">
@@ -278,7 +332,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, getDoc, onSnapshot, query, orderBy, serverTimestamp, limit as fbLimit, setDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, getDoc, onSnapshot, query, orderBy, serverTimestamp, limit as fbLimit, setDoc, updateDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8",
@@ -290,6 +344,10 @@ const firebaseConfig = {
   measurementId: "G-CN8REWHRN0"
 };
 
+const GEMINI_API_KEY = "AQ.Ab8RN6J2erzoP2eR8DRMmPP903q_D1TVMo8kxxNikIyk0K58GQ";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -298,14 +356,31 @@ let isSignup = false;
 let currentUser = null;
 let currentUserRole = 'user';
 let currentUserUsername = '';
+let currentUserAvatar = '';
 let chatUnsub = null;
 let announceUnsub = null;
 let pendingAction = null;
 let activeChannel = 'general';
+let authAvatarData = '';
+let aiHistory = [];
 
-// ─── PROFILE ───
+function fileToDataUri(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 function updateProfile() {
-  document.getElementById('profileAvatar').textContent = currentUserUsername ? currentUserUsername[0].toUpperCase() : '?';
+  const avatarEl = document.getElementById('profileAvatar');
+  const textEl = document.getElementById('profileAvatarText');
+  if (currentUserAvatar) {
+    textEl.innerHTML = '<img src="' + currentUserAvatar + '" style="width:100%;height:100%;object-fit:cover;">';
+  } else {
+    textEl.innerHTML = currentUserUsername ? currentUserUsername[0].toUpperCase() : '?';
+  }
   document.getElementById('profileName').textContent = currentUserUsername || 'User';
   const roleEl = document.getElementById('profileRole');
   roleEl.textContent = currentUserRole;
@@ -314,7 +389,29 @@ function updateProfile() {
 
 document.getElementById('signoutBtn').addEventListener('click', () => signOut(auth));
 
-// ─── ANNOUNCEMENT SYSTEM ───
+document.getElementById('profileAvatar').addEventListener('click', () => document.getElementById('profileAvatarInput').click());
+document.getElementById('profileAvatarInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const dataUri = await fileToDataUri(file);
+  currentUserAvatar = dataUri;
+  updateProfile();
+  if (currentUser) {
+    await updateDoc(doc(db, 'users', currentUser.uid), { avatar: dataUri });
+    showToast('Avatar updated');
+  }
+  e.target.value = '';
+});
+
+document.getElementById('authAvatarPreview').addEventListener('click', () => document.getElementById('authAvatarInput').click());
+document.getElementById('authAvatarInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  authAvatarData = await fileToDataUri(file);
+  document.getElementById('authAvatarPreview').innerHTML = '<img src="' + authAvatarData + '" style="width:100%;height:100%;object-fit:cover;">';
+  e.target.value = '';
+});
+
 function showAnnouncement(text) {
   const banner = document.getElementById('announceBanner');
   document.getElementById('announceText').textContent = text;
@@ -333,7 +430,6 @@ function initAnnouncements() {
   });
 }
 
-// ─── AUTH ───
 function showAuth(forWhat) {
   pendingAction = forWhat;
   document.getElementById('authSubtitle').textContent = 'Sign in to use ' + forWhat;
@@ -349,6 +445,7 @@ function toggleAuthMode() {
   document.getElementById('authToggleText').textContent = isSignup ? 'Have an account?' : 'No account?';
   document.getElementById('authToggleLink').textContent = isSignup ? 'Sign in' : 'Create one';
   document.getElementById('authName').style.display = isSignup ? 'block' : 'none';
+  document.getElementById('avatarUploadRow').style.display = isSignup ? 'flex' : 'none';
   document.getElementById('authError').textContent = '';
 }
 document.getElementById('authToggleLink').addEventListener('click', toggleAuthMode);
@@ -364,9 +461,10 @@ async function handleAuth() {
   try {
     if (isSignup) {
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
-      await setDoc(doc(db, 'users', cred.user.uid), { username: name, email, role: 'user', banned: false, createdAt: serverTimestamp() });
+      await setDoc(doc(db, 'users', cred.user.uid), { username: name, email, role: 'user', banned: false, avatar: authAvatarData || '', createdAt: serverTimestamp() });
       currentUserUsername = name;
       currentUserRole = 'user';
+      currentUserAvatar = authAvatarData;
     } else {
       await signInWithEmailAndPassword(auth, email, pass);
     }
@@ -387,6 +485,7 @@ onAuthStateChanged(auth, async (user) => {
     if (userSnap.exists()) {
       currentUserRole = userSnap.data().role || 'user';
       currentUserUsername = userSnap.data().username || 'User';
+      currentUserAvatar = userSnap.data().avatar || '';
     }
     updateProfile();
     document.getElementById('adminTile').classList.toggle('hidden', !['admin','owner'].includes(currentUserRole));
@@ -394,57 +493,170 @@ onAuthStateChanged(auth, async (user) => {
     hideAuth();
     initAnnouncements();
     if (pendingAction === 'chat') openChat();
-    else if (pendingAction === 'ai') showToast('AI coming soon 🚀');
+    else if (pendingAction === 'ai') openAI();
     else if (pendingAction === 'admin') openAdmin();
   } else {
     if (announceUnsub) { announceUnsub(); announceUnsub = null; }
     if (chatUnsub) { chatUnsub(); chatUnsub = null; }
     document.getElementById('chatPanel').classList.remove('active');
+    document.getElementById('aiPanel').classList.remove('active');
     document.getElementById('adminPanel').classList.remove('active');
     newtab.classList.remove('hidden');
     currentUserUsername = '';
     currentUserRole = 'user';
+    currentUserAvatar = '';
     updateProfile();
+    tabs = tabs.filter(t => !['chat','ai','admin'].includes(t.type));
+    if (tabs.length === 0) tabs.push({ id: nextId++, url: null, title: 'New Tab', type: 'home' });
+    activeTab = tabs[0].id;
+    renderTabs();
   }
 });
 
-// ─── INTERNAL URL HANDLING ───
+const tabBar = document.getElementById('tabBar');
+const tabAdd = document.getElementById('tabAdd');
+const newtab = document.getElementById('newtab');
+const frame = document.getElementById('frame');
+const wrap = document.getElementById('frameWrap');
+const loader = document.getElementById('loader');
+const toast = document.getElementById('toast');
+const barInput = document.getElementById('barInput');
+const homeInput = document.getElementById('homeInput');
+const clockEl = document.getElementById('clock');
+const dateEl = document.getElementById('dateStr');
+
+const PROXY_PREFIX = 'https://tool.doriswel.com/sj2/p/en6600sj/c741464u/';
+
+(function warmUpProxy() {
+  const warm = document.createElement('iframe');
+  warm.style.cssText = 'position:fixed;width:0;height:0;border:none;opacity:0;pointer-events:none;';
+  warm.src = 'https://tool.doriswel.com';
+  document.body.appendChild(warm);
+  setTimeout(() => { warm.remove(); }, 10000);
+})();
+
+let tabs = [{ id: 1, url: null, title: 'New Tab', type: 'home' }];
+let activeTab = 1;
+let nextId = 2;
+
+function renderTabs() {
+  tabBar.querySelectorAll('.tab').forEach(t => t.remove());
+  tabs.forEach(tab => {
+    const el = document.createElement('div');
+    el.className = 'tab' + (tab.id === activeTab ? ' active' : '');
+    const icon = tab.type === 'chat' ? '💬 ' : tab.type === 'ai' ? '🤖 ' : tab.type === 'admin' ? '⚙️ ' : '';
+    el.innerHTML = '<span class="tab-title">' + icon + tab.title + '</span><span class="tab-close">×</span>';
+    el.addEventListener('click', e => {
+      if (e.target.classList.contains('tab-close')) closeTab(tab.id);
+      else switchTab(tab.id);
+    });
+    tabBar.insertBefore(el, tabAdd);
+  });
+}
+
+function addTab(opts = {}) {
+  const id = nextId++;
+  const tab = { id, type: opts.type || 'url', url: opts.url || null, title: opts.title || 'New Tab' };
+  tabs.push(tab);
+  activeTab = id;
+  renderTabs();
+  activateTab(tab);
+  return id;
+}
+
+function activateTab(tab) {
+  document.getElementById('chatPanel').classList.remove('active');
+  document.getElementById('aiPanel').classList.remove('active');
+  document.getElementById('adminPanel').classList.remove('active');
+  wrap.classList.remove('visible');
+  frame.src = 'about:blank';
+
+  if (tab.type === 'home') {
+    newtab.classList.remove('hidden');
+    barInput.value = '';
+    homeInput.focus();
+  } else if (tab.type === 'chat') {
+    newtab.classList.add('hidden');
+    document.getElementById('chatPanel').classList.add('active');
+    barInput.value = 'pixelated://chat';
+    initChat();
+    document.getElementById('chatInput').focus();
+  } else if (tab.type === 'ai') {
+    newtab.classList.add('hidden');
+    document.getElementById('aiPanel').classList.add('active');
+    barInput.value = 'pixelated://ai';
+    document.getElementById('aiInput').focus();
+  } else if (tab.type === 'admin') {
+    newtab.classList.add('hidden');
+    document.getElementById('adminPanel').classList.add('active');
+    barInput.value = 'pixelated://admin';
+  } else if (tab.type === 'url') {
+    newtab.classList.add('hidden');
+    wrap.classList.add('visible');
+    loader.classList.add('active');
+    barInput.value = tab.url;
+    frame.src = PROXY_PREFIX + encodeURIComponent(tab.url);
+  }
+}
+
+function closeTab(id) {
+  const idx = tabs.findIndex(t => t.id === id);
+  if (idx === -1) return;
+  tabs.splice(idx, 1);
+  if (tabs.length === 0) {
+    tabs.push({ id: nextId++, url: null, title: 'New Tab', type: 'home' });
+    activeTab = tabs[0].id;
+    renderTabs();
+    activateTab(tabs[0]);
+  } else if (activeTab === id) {
+    activeTab = tabs[Math.min(idx, tabs.length - 1)].id;
+    renderTabs();
+    activateTab(tabs.find(t => t.id === activeTab));
+  } else {
+    renderTabs();
+  }
+}
+
+function switchTab(id) {
+  activeTab = id;
+  renderTabs();
+  const t = tabs.find(t => t.id === id);
+  if (t) activateTab(t);
+}
+
+function domain(url) { try { return new URL(url).hostname.replace('www.',''); } catch { return url; } }
+function normalizeUrl(raw) { let url = raw.trim(); if (!url) return null; if (!/^https?:\/\//i.test(url)) url = 'https://' + url; return url; }
+function showToast(msg, ms = 3000) { toast.textContent = msg; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), ms); }
+
 function handleInternalUrl(raw) {
   const url = raw.trim().toLowerCase();
   if (url === 'pixelated://chat' || url === 'pixelated:///chat') {
     if (!currentUser) { showAuth('Chat'); return true; }
-    openChat();
+    const existing = tabs.find(t => t.type === 'chat');
+    if (existing) { activeTab = existing.id; renderTabs(); activateTab(existing); }
+    else addTab({ type: 'chat', title: 'Chat' });
     return true;
   }
   if (url === 'pixelated://ai' || url === 'pixelated:///ai') {
-    if (!currentUser) { showAuth('AI'); return true; }
-    showToast('AI coming soon 🚀');
+    if (!currentUser) { showAuth('Pixel AI'); return true; }
+    const existing = tabs.find(t => t.type === 'ai');
+    if (existing) { activeTab = existing.id; renderTabs(); activateTab(existing); }
+    else addTab({ type: 'ai', title: 'Pixel AI' });
     return true;
   }
   if (url === 'pixelated://admin' || url === 'pixelated:///admin') {
     if (!currentUser) { showAuth('Admin'); return true; }
     if (!['admin','owner'].includes(currentUserRole)) { showToast('No permission'); return true; }
-    openAdmin();
+    const existing = tabs.find(t => t.type === 'admin');
+    if (existing) { activeTab = existing.id; renderTabs(); activateTab(existing); }
+    else addTab({ type: 'admin', title: 'Admin' });
     return true;
   }
   return false;
 }
 
-// ─── CHAT ───
 function getChatCollection() {
   return collection(doc(db, 'chat', activeChannel), 'messages');
-}
-
-function openChat() {
-  if (!currentUser) { showAuth('Chat'); return; }
-  document.getElementById('chatPanel').classList.add('active');
-  document.getElementById('adminPanel').classList.remove('active');
-  document.getElementById('newtab').classList.add('hidden');
-  wrap.classList.remove('visible');
-  frame.src = 'about:blank';
-  barInput.value = 'pixelated://chat';
-  document.getElementById('chatInput').focus();
-  initChat();
 }
 
 function initChat() {
@@ -460,13 +672,17 @@ function initChat() {
       const isMine = d.uid === currentUser.uid;
       const name = d.displayName || 'Someone';
       const role = d.role || 'user';
+      const avatar = d.avatar || '';
       const time = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '';
       const el = document.createElement('div');
       el.className = 'msg ' + (isMine ? 'mine' : 'other');
       let roleBadge = '';
       if (role === 'owner') roleBadge = '<span class="role-badge owner">OWNER</span>';
       else if (role === 'admin') roleBadge = '<span class="role-badge admin">ADMIN</span>';
-      el.innerHTML = '<div class="msg-user">' + escapeHtml(name) + roleBadge + '</div>' + renderPings(d.text) + '<div class="msg-time">' + time + '</div>';
+      const avatarHtml = avatar
+        ? '<img src="' + avatar + '">'
+        : (name[0] ? name[0].toUpperCase() : '?');
+      el.innerHTML = '<div class="msg-avatar">' + avatarHtml + '</div><div class="msg-body"><div class="msg-user">' + escapeHtml(name) + roleBadge + '</div>' + renderPings(d.text) + '<div class="msg-time">' + time + '</div></div>';
       chatMessages.appendChild(el);
     });
     chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -497,6 +713,7 @@ async function sendChat() {
     uid: currentUser.uid,
     displayName: currentUserUsername,
     role: currentUserRole,
+    avatar: currentUserAvatar,
     createdAt: serverTimestamp()
   });
 }
@@ -515,39 +732,98 @@ document.querySelectorAll('.channel').forEach(ch => {
   });
 });
 
-document.getElementById('chatTile').addEventListener('click', openChat);
-document.getElementById('closeChat').addEventListener('click', () => {
-  document.getElementById('chatPanel').classList.remove('active');
-  document.getElementById('newtab').classList.remove('hidden');
-  barInput.value = '';
-  if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+// ─── PIXEL AI ───
+function openAI() {}
+
+function addAiMessage(role, text) {
+  const container = document.getElementById('aiMessages');
+  const el = document.createElement('div');
+  el.className = 'ai-msg ' + role;
+  el.innerHTML = '<div class="ai-sender">' + (role === 'user' ? 'YOU' : 'PIXEL') + '</div>' + escapeHtml(text);
+  container.appendChild(el);
+  container.scrollTop = container.scrollHeight;
+  return el;
+}
+
+async function sendAi() {
+  const input = document.getElementById('aiInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  addAiMessage('user', text);
+  aiHistory.push({ role: 'user', parts: [{ text }] });
+
+  const loadingEl = document.createElement('div');
+  loadingEl.className = 'ai-loading';
+  loadingEl.textContent = 'Pixel AI is thinking';
+  document.getElementById('aiMessages').appendChild(loadingEl);
+  document.getElementById('aiMessages').scrollTop = document.getElementById('aiMessages').scrollHeight;
+
+  const sendBtn = document.getElementById('aiSend');
+  sendBtn.disabled = true;
+
+  try {
+    const response = await fetch(GEMINI_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': GEMINI_API_KEY
+      },
+      body: JSON.stringify({
+        contents: aiHistory,
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 2048
+        }
+      })
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error?.message || `HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '(no response)';
+    loadingEl.remove();
+    addAiMessage('assistant', reply);
+    aiHistory.push({ role: 'model', parts: [{ text: reply }] });
+
+  } catch (err) {
+    loadingEl.remove();
+    addAiMessage('assistant', '⚠️ Error: ' + err.message);
+  } finally {
+    sendBtn.disabled = false;
+    input.focus();
+  }
+}
+
+document.getElementById('aiSend').addEventListener('click', sendAi);
+document.getElementById('aiInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendAi(); });
+
+// ─── TILE HANDLERS ───
+document.getElementById('chatTile').addEventListener('click', () => {
+  if (!currentUser) { showAuth('Chat'); return; }
+  const existing = tabs.find(t => t.type === 'chat');
+  if (existing) { activeTab = existing.id; renderTabs(); activateTab(existing); }
+  else addTab({ type: 'chat', title: 'Chat' });
 });
 document.getElementById('aiTile').addEventListener('click', () => {
-  if (!currentUser) showAuth('AI');
-  else showToast('AI coming soon 🚀');
+  if (!currentUser) { showAuth('Pixel AI'); return; }
+  const existing = tabs.find(t => t.type === 'ai');
+  if (existing) { activeTab = existing.id; renderTabs(); activateTab(existing); }
+  else addTab({ type: 'ai', title: 'Pixel AI' });
 });
-
-// ─── ADMIN ───
-function openAdmin() {
-  if (!currentUser || !['admin','owner'].includes(currentUserRole)) return;
-  document.getElementById('adminPanel').classList.add('active');
-  document.getElementById('chatPanel').classList.remove('active');
-  document.getElementById('newtab').classList.add('hidden');
-  wrap.classList.remove('visible');
-  frame.src = 'about:blank';
-  barInput.value = 'pixelated://admin';
-}
 document.getElementById('adminTile').addEventListener('click', () => {
   if (!currentUser) { showAuth('Admin'); return; }
   if (!['admin','owner'].includes(currentUserRole)) { showToast('No permission'); return; }
-  openAdmin();
-});
-document.getElementById('closeAdmin').addEventListener('click', () => {
-  document.getElementById('adminPanel').classList.remove('active');
-  document.getElementById('newtab').classList.remove('hidden');
-  barInput.value = '';
+  const existing = tabs.find(t => t.type === 'admin');
+  if (existing) { activeTab = existing.id; renderTabs(); activateTab(existing); }
+  else addTab({ type: 'admin', title: 'Admin' });
 });
 
+// ─── ADMIN ACTIONS ───
 document.getElementById('announceBtn').addEventListener('click', async () => {
   const text = document.getElementById('announceInput').value.trim();
   if (!text) return;
@@ -613,83 +889,46 @@ document.getElementById('roleBtn').addEventListener('click', async () => {
   } catch (e) { status.textContent = 'Error: ' + e.message; }
 });
 
-// ─── TAB STATE ───
-const tabBar = document.getElementById('tabBar');
-const tabAdd = document.getElementById('tabAdd');
-const newtab = document.getElementById('newtab');
-const frame = document.getElementById('frame');
-const wrap = document.getElementById('frameWrap');
-const loader = document.getElementById('loader');
-const toast = document.getElementById('toast');
-const barInput = document.getElementById('barInput');
-const homeInput = document.getElementById('homeInput');
-const clockEl = document.getElementById('clock');
-const dateEl = document.getElementById('dateStr');
-
-const PROXY_PREFIX = 'https://tool.doriswel.com/sj2/p/en6600sj/c741464u/';
-
-(function warmUpProxy() {
-  const warm = document.createElement('iframe');
-  warm.style.cssText = 'position:fixed;width:0;height:0;border:none;opacity:0;pointer-events:none;';
-  warm.src = 'https://tool.doriswel.com';
-  document.body.appendChild(warm);
-  setTimeout(() => { warm.remove(); }, 10000);
-})();
-
-let tabs = [{ id: 1, url: null, title: 'New Tab' }];
-let activeTab = 1;
-let nextId = 2;
-
-function renderTabs() {
-  tabBar.querySelectorAll('.tab').forEach(t => t.remove());
-  tabs.forEach(tab => {
-    const el = document.createElement('div');
-    el.className = 'tab' + (tab.id === activeTab ? ' active' : '');
-    el.innerHTML = '<span class="tab-title">' + tab.title + '</span><span class="tab-close">×</span>';
-    el.addEventListener('click', e => { if (e.target.classList.contains('tab-close')) closeTab(tab.id); else switchTab(tab.id); });
-    tabBar.insertBefore(el, tabAdd);
-  });
-}
-function addTab(url = null) { const id = nextId++; tabs.push({ id, url, title: url ? domain(url) : 'New Tab' }); activeTab = id; renderTabs(); if (url) load(url, id); else showHome(); }
-function closeTab(id) { const idx = tabs.findIndex(t => t.id === id); if (idx === -1) return; tabs.splice(idx, 1); if (tabs.length === 0) { tabs.push({ id: nextId++, url: null, title: 'New Tab' }); activeTab = tabs[0].id; showHome(); } else if (activeTab === id) { activeTab = tabs[Math.min(idx, tabs.length - 1)].id; const t = tabs.find(t => t.id === activeTab); if (t.url) load(t.url, activeTab); else showHome(); } renderTabs(); }
-function switchTab(id) { activeTab = id; renderTabs(); const t = tabs.find(t => t.id === id); if (t.url) load(t.url, id); else showHome(); }
-function domain(url) { try { return new URL(url).hostname.replace('www.',''); } catch { return url; } }
-function normalizeUrl(raw) { let url = raw.trim(); if (!url) return null; if (!/^https?:\/\//i.test(url)) url = 'https://' + url; return url; }
-function showToast(msg, ms = 3000) { toast.textContent = msg; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), ms); }
-
 function load(raw, tabId) {
-  // Check for internal URLs first
   if (handleInternalUrl(raw)) return;
-
   const target = normalizeUrl(raw);
   if (!target) return;
   tabId = tabId || activeTab;
-  document.getElementById('chatPanel').classList.remove('active');
-  document.getElementById('adminPanel').classList.remove('active');
-  newtab.classList.add('hidden');
-  wrap.classList.add('visible');
-  loader.classList.add('active');
-  barInput.value = target;
-  frame.src = PROXY_PREFIX + encodeURIComponent(target);
-  showToast('→ ' + target);
   const tab = tabs.find(t => t.id === tabId);
-  if (tab) { tab.url = target; tab.title = domain(target); renderTabs(); }
+  if (tab) {
+    tab.url = target;
+    tab.title = domain(target);
+    tab.type = 'url';
+  } else {
+    addTab({ type: 'url', url: target, title: domain(target) });
+    return;
+  }
+  renderTabs();
+  activateTab(tab);
+  showToast('→ ' + target);
 }
-function showHome() { newtab.classList.remove('hidden'); wrap.classList.remove('visible'); frame.src = 'about:blank'; barInput.value = ''; homeInput.focus(); }
 
 function tick() { const now = new Date(); clockEl.textContent = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0'); dateEl.textContent = now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' }); }
 tick(); setInterval(tick, 1000);
 
 frame.addEventListener('load', () => loader.classList.remove('active'));
-tabAdd.addEventListener('click', () => addTab());
+tabAdd.addEventListener('click', () => addTab({ type: 'home', title: 'New Tab' }));
 document.getElementById('goBtn').addEventListener('click', () => load(barInput.value));
 barInput.addEventListener('keydown', e => { if (e.key === 'Enter') load(barInput.value); });
 homeInput.addEventListener('keydown', e => { if (e.key === 'Enter') load(homeInput.value); });
-document.getElementById('backBtn').addEventListener('click', showHome);
-document.getElementById('logoBtn').addEventListener('click', showHome);
+document.getElementById('backBtn').addEventListener('click', () => {
+  const homeTab = tabs.find(t => t.type === 'home');
+  if (homeTab) { activeTab = homeTab.id; renderTabs(); activateTab(homeTab); }
+  else addTab({ type: 'home', title: 'New Tab' });
+});
+document.getElementById('logoBtn').addEventListener('click', () => {
+  const homeTab = tabs.find(t => t.type === 'home');
+  if (homeTab) { activeTab = homeTab.id; renderTabs(); activateTab(homeTab); }
+  else addTab({ type: 'home', title: 'New Tab' });
+});
 
 renderTabs();
-showHome();
+activateTab(tabs[0]);
 </script>
 </body>
 </html>   
