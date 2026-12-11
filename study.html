@@ -1,8 +1,9 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
 <title>Pixelated</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -288,26 +289,32 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import{getFirestore,collection,doc,addDoc,getDoc,onSnapshot,query,orderBy,serverTimestamp,limit as fbLimit,setDoc,updateDoc,deleteDoc,getDocs}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
 const firebaseConfig={apiKey:"AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8",authDomain:"accountgame-af382.firebaseapp.com",projectId:"accountgame-af382",storageBucket:"accountgame-af382.firebasestorage.app",messagingSenderId:"1082208328031",appId:"1:1082208328031:web:fdf8e550933a83eab07eea",measurementId:"G-CN8REWHRN0"};
-const GEMINI_API_KEY="__GEMINI_API_KEY__";
+const INJECTED_GEMINI_KEY="__GEMINI_API_KEY__";
+let GEMINI_API_KEY=(INJECTED_GEMINI_KEY&&INJECTED_GEMINI_KEY!=="__"+"GEMINI_API_KEY__")?INJECTED_GEMINI_KEY:(localStorage.getItem("gemini_key")||"");
 const GEMINI_MODEL="gemini-3.5-flash-lite";
 const GEMINI_ENDPOINT=`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 let isSignup=false,currentUser=null,currentUserRole='user',currentUserUsername='',currentUserAvatar='',chatUnsub=null,announceUnsub=null,pendingAction=null,activeChannel='general',authAvatarData='',aiHistory=[],processedMsgIds=new Set();
 let pingCounts={general:0,offtopic:0,help:0,showcase:0,random:0,links:0,announcements:0};
+
 function fileToDataUri(f){return new Promise((r,j)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sz=128;c.width=sz;c.height=sz;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,sz,sz);r(c.toDataURL('image/jpeg',0.7))};img.onerror=j;img.src=URL.createObjectURL(f)})}
 function updateProfile(){const t=document.getElementById('profileAvatarText');if(currentUserAvatar){t.innerHTML='<img src="'+currentUserAvatar+'" style="width:100%;height:100%;object-fit:cover;">'}else{t.innerHTML=currentUserUsername?currentUserUsername[0].toUpperCase():'?'}document.getElementById('profileName').textContent=currentUserUsername||'User';const r=document.getElementById('profileRole');r.textContent=currentUserRole;r.className='profile-role '+currentUserRole}
 function renderChannelBadges(){document.querySelectorAll('.channel').forEach(ch=>{const n=ch.dataset.ch,b=ch.querySelector('.ping-badge');if(!b)return;const c=pingCounts[n]||0;if(c>0&&n!==activeChannel){b.textContent=c>99?'99+':c;b.style.display='flex'}else{b.style.display='none'}})}
 function clearChannelPing(n){pingCounts[n]=0;renderChannelBadges()}
 function canWriteInChannel(n){if(n==='announcements')return['admin','owner'].includes(currentUserRole);if(n==='links')return currentUserRole==='owner';return true}
 function getChannelIcon(n){if(n==='announcements')return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';if(n==='links')return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.544 10.456a4.368 4.368 0 0 0-6.176 0l-3.089 3.088a4.367 4.367 0 1 0 6.177 6.177L12 18.177"/><path d="M10.456 13.544a4.368 4.368 0 0 0 6.176 0l3.089-3.088a4.367 4.367 0 1 0-6.177-6.177L12 5.823"/></svg>';return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'}
+
 document.getElementById('signoutBtn').addEventListener('click',()=>signOut(auth));
 document.getElementById('profileAvatar').addEventListener('click',()=>document.getElementById('profileAvatarInput').click());
 document.getElementById('profileAvatarInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const d=await fileToDataUri(f);currentUserAvatar=d;updateProfile();try{if(currentUser){await updateDoc(doc(db,'users',currentUser.uid),{avatar:d});showToast('Avatar updated')}}catch(ex){showToast('Avatar save failed')}e.target.value=''});
 document.getElementById('authAvatarPreview').addEventListener('click',()=>document.getElementById('authAvatarInput').click());
 document.getElementById('authAvatarInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;authAvatarData=await fileToDataUri(f);document.getElementById('authAvatarPreview').innerHTML='<img src="'+authAvatarData+'" style="width:100%;height:100%;object-fit:cover;">';e.target.value=''});
+
 function showAnnouncement(t){const b=document.getElementById('announceBanner');document.getElementById('announceText').textContent=t;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),5000)}
 function initAnnouncements(){if(!currentUser||announceUnsub)return;announceUnsub=onSnapshot(query(collection(db,'announcements'),orderBy('createdAt','desc'),fbLimit(1)),snap=>{snap.forEach(d=>{const data=d.data();const age=Date.now()-(data.createdAt?.toMillis?data.createdAt.toMillis():0);if(age<10000)showAnnouncement(data.text)})})}
 function showAuth(w){pendingAction=w;document.getElementById('authSubtitle').textContent='Sign in to use '+w;document.getElementById('authOverlay').classList.add('show');document.getElementById('authEmail').focus()}
@@ -315,14 +322,18 @@ function hideAuth(){document.getElementById('authOverlay').classList.remove('sho
 document.getElementById('authCancel').addEventListener('click',hideAuth);
 function toggleAuthMode(){isSignup=!isSignup;document.getElementById('authBtn').textContent=isSignup?'CREATE ACCOUNT':'SIGN IN';document.getElementById('authToggleText').textContent=isSignup?'Have an account?':'No account?';document.getElementById('authToggleLink').textContent=isSignup?'Sign in':'Create one';document.getElementById('authName').style.display=isSignup?'block':'none';document.getElementById('avatarUploadRow').style.display=isSignup?'flex':'none';document.getElementById('authError').textContent=''}
 document.getElementById('authToggleLink').addEventListener('click',toggleAuthMode);
+
 async function handleAuth(){const n=document.getElementById('authName').value.trim(),e=document.getElementById('authEmail').value.trim(),p=document.getElementById('authPass').value.trim(),err=document.getElementById('authError');err.textContent='';if(isSignup&&!n){err.textContent='Pick a username';return}if(!e||!p){err.textContent='Fill in all fields';return}try{if(isSignup){const c=await createUserWithEmailAndPassword(auth,e,p);await setDoc(doc(db,'users',c.user.uid),{username:n,email:e,role:'user',banned:false,avatar:authAvatarData||'',createdAt:serverTimestamp()});currentUserUsername=n;currentUserRole='user';currentUserAvatar=authAvatarData}else{await signInWithEmailAndPassword(auth,e,p)}}catch(ex){err.textContent=ex.code.replace('auth/','').replace(/([A-Z])/g,' $1').toLowerCase()}}
 document.getElementById('authBtn').addEventListener('click',handleAuth);
 document.getElementById('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')handleAuth()});
 document.getElementById('authEmail').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('authPass').focus()});
-onAuthStateChanged(auth,async user=>{currentUser=user;if(user){const bs=await getDoc(doc(db,'bans',user.uid));if(bs.exists()){showToast('You are banned.');signOut(auth);return}const us=await getDoc(doc(db,'users',user.uid));if(us.exists()){currentUserRole=us.data().role||'user';currentUserUsername=us.data().username||'User';currentUserAvatar=us.data().avatar||''}updateProfile();document.getElementById('adminTile').classList.toggle('hidden',!['admin','owner'].includes(currentUserRole));document.getElementById('adminRoleSection').style.display=currentUserRole==='owner'?'block':'none';hideAuth();initAnnouncements();if(pendingAction==='chat')openChat();else if(pendingAction==='ai')openAI();else if(pendingAction==='admin')openAdmin()}else{if(announceUnsub){announceUnsub();announceUnsub=null}if(chatUnsub){chatUnsub();chatUnsub=null}document.getElementById('chatPanel').classList.remove('active');document.getElementById('aiPanel').classList.remove('active');document.getElementById('adminPanel').classList.remove('active');newtab.classList.remove('hidden');currentUserUsername='';currentUserRole='user';currentUserAvatar='';updateProfile();tabs=tabs.filter(t=>!['chat','ai','admin'].includes(t.type));if(tabs.length===0)tabs.push({id:nextId++,url:null,title:'New Tab',type:'home'});activeTab=tabs[0].id;renderTabs()}});
+
+onAuthStateChanged(auth,async user=>{currentUser=user;if(user){const bs=await getDoc(doc(db,'bans',user.uid));if(bs.exists()){showToast('You are banned.');signOut(auth);return}const us=await getDoc(doc(db,'users',user.uid));if(us.exists()){currentUserRole=us.data().role||'user';currentUserUsername=us.data().username||'User';currentUserAvatar=us.data().avatar||''}updateProfile();document.getElementById('adminTile').classList.toggle('hidden',!['admin','owner'].includes(currentUserRole));document.getElementById('adminRoleSection').style.display=currentUserRole==='owner'?'block':'none';const act=pendingAction;hideAuth();initAnnouncements();if(act==='chat')openChat();else if(act==='ai')openAI();else if(act==='admin')openAdmin()}else{if(announceUnsub){announceUnsub();announceUnsub=null}if(chatUnsub){chatUnsub();chatUnsub=null}document.getElementById('chatPanel').classList.remove('active');document.getElementById('aiPanel').classList.remove('active');document.getElementById('adminPanel').classList.remove('active');newtab.classList.remove('hidden');currentUserUsername='';currentUserRole='user';currentUserAvatar='';updateProfile();tabs=tabs.filter(t=>!['chat','ai','admin'].includes(t.type));if(tabs.length===0)tabs.push({id:nextId++,url:null,title:'New Tab',type:'home'});activeTab=tabs[0].id;renderTabs()}});
+
 const tabBar=document.getElementById('tabBar'),tabAdd=document.getElementById('tabAdd'),newtab=document.getElementById('newtab'),frame=document.getElementById('frame'),wrap=document.getElementById('frameWrap'),loader=document.getElementById('loader'),toast=document.getElementById('toast'),barInput=document.getElementById('barInput'),homeInput=document.getElementById('homeInput'),clockEl=document.getElementById('clock'),dateEl=document.getElementById('dateStr');
 const PROXY_PREFIX='https://tool.doriswel.com/sj2/p/en6600sj/c741464u/';
 (function(){const w=document.createElement('iframe');w.style.cssText='position:fixed;width:0;height:0;border:none;opacity:0;pointer-events:none;';w.src='https://tool.doriswel.com';document.body.appendChild(w);setTimeout(()=>{w.remove()},25000)})();
+
 let tabs=[{id:1,url:null,title:'New Tab',type:'home'}],activeTab=1,nextId=2;
 function renderTabs(){tabBar.querySelectorAll('.tab').forEach(t=>t.remove());tabs.forEach(tab=>{const el=document.createElement('div');el.className='tab'+(tab.id===activeTab?' active':'');el.innerHTML='<span class="tab-title">'+tab.title+'</span><span class="tab-close">&times;</span>';el.addEventListener('click',e=>{if(e.target.classList.contains('tab-close'))closeTab(tab.id);else switchTab(tab.id)});tabBar.insertBefore(el,tabAdd)})}
 function addTab(o={}){const id=nextId++;const tab={id,type:o.type||'url',url:o.url||null,title:o.title||'New Tab'};tabs.push(tab);activeTab=id;renderTabs();activateTab(tab);return id}
@@ -332,31 +343,72 @@ function switchTab(id){activeTab=id;renderTabs();const t=tabs.find(t=>t.id===id)
 function domain(u){try{return new URL(u).hostname.replace('www.','')}catch{return u}}
 function normalizeUrl(r){let u=r.trim();if(!u)return null;if(!/^https?:\/\//i.test(u))u='https://'+u;return u}
 function showToast(m,ms=3000){toast.textContent=m;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),ms)}
-function handleInternalUrl(r){const u=r.trim().toLowerCase();if(u==='pixelated://chat'||u==='pixelated:///chat'){if(!currentUser){showAuth('Chat');return true}const ex=tabs.find(t=>t.type==='chat');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'chat',title:'Chat'});return true}if(u==='pixelated://ai'||u==='pixelated:///ai'){if(!currentUser){showAuth('Pixel AI');return true}const ex=tabs.find(t=>t.type==='ai');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'ai',title:'Pixel AI'});return true}if(u==='pixelated://admin'||u==='pixelated:///admin'){if(!currentUser){showAuth('Admin');return true}if(!['admin','owner'].includes(currentUserRole)){showToast('No permission');return true}const ex=tabs.find(t=>t.type==='admin');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'admin',title:'Admin'});return true}return false}
+function handleInternalUrl(r){const u=r.trim().toLowerCase();if(u==='pixelated://chat'||u==='pixelated:///chat'){openChat();return true}if(u==='pixelated://ai'||u==='pixelated:///ai'){openAI();return true}if(u==='pixelated://admin'||u==='pixelated:///admin'){openAdmin();return true}return false}
+
 function getChatCollection(){return collection(doc(db,'chat',activeChannel),'messages')}
 function initChat(){if(!currentUser)return;if(chatUnsub){chatUnsub();chatUnsub=null}processedMsgIds=new Set();clearChannelPing(activeChannel);const cm=document.getElementById('chatMessages');cm.innerHTML='';const q=query(getChatCollection(),orderBy('createdAt','desc'),fbLimit(100));chatUnsub=onSnapshot(q,snap=>{const msgs=[];snap.forEach(ds=>msgs.push(ds));msgs.reverse();cm.innerHTML='';msgs.forEach(ds=>{const d=ds.data(),mine=d.uid===currentUser.uid,name=d.displayName||'Someone',role=d.role||'user',avatar=d.avatar||'',time=d.createdAt?.toDate?d.createdAt.toDate().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';const el=document.createElement('div');el.className='msg '+(mine?'mine':'other');let rb='';if(role==='owner')rb='<span class="role-badge owner">OWNER</span>';else if(role==='admin')rb='<span class="role-badge admin">ADMIN</span>';const ah=avatar?'<img src="'+avatar+'">':(name[0]?name[0].toUpperCase():'?');el.innerHTML='<div class="msg-avatar">'+ah+'</div><div class="msg-body"><div class="msg-user">'+escapeHtml(name)+rb+'</div>'+renderPings(d.text)+'<div class="msg-time">'+time+'</div></div>';cm.appendChild(el);if(!processedMsgIds.has(ds.id)){processedMsgIds.add(ds.id);const txt=d.text||'';const pm=txt.includes('@'+currentUserUsername)||txt.includes('@everyone');if(pm&&d.uid!==currentUser.uid){pingCounts[activeChannel]=(pingCounts[activeChannel]||0)+1;renderChannelBadges()}}});cm.scrollTop=cm.scrollHeight},err=>{console.error('Chat error:',err);cm.innerHTML='<div style="color:#ff6b6b;font-size:12px;text-align:center;">Error: '+err.message+'</div>'})}
 function renderPings(t){let e=escapeHtml(t);e=e.replace(/@everyone/g,m=>'<span class="ping everyone">'+m+'</span>');e=e.replace(/@(\w+)/g,(m,n)=>{if(n==='everyone')return m;const s=n.toLowerCase()===currentUserUsername.toLowerCase();return'<span class="ping'+(s?' self':'')+'">'+m+'</span>'});return e}
 function escapeHtml(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
 async function sendChat(){const inp=document.getElementById('chatInput'),t=inp.value.trim();if(!t||!currentUser)return;if(!canWriteInChannel(activeChannel)){showToast('You cannot post in this channel');return}if(t.includes('@everyone')&&!['admin','owner'].includes(currentUserRole)){showToast('Only admin/owner can use @everyone');return}inp.value='';await addDoc(getChatCollection(),{text:t,uid:currentUser.uid,displayName:currentUserUsername,role:currentUserRole,avatar:currentUserAvatar,createdAt:serverTimestamp()})}
+
 document.getElementById('chatSend').addEventListener('click',sendChat);
-document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});   
+document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
 document.querySelectorAll('.channel').forEach(ch=>{ch.addEventListener('click',()=>{const n=ch.dataset.ch;document.querySelectorAll('.channel').forEach(c=>c.classList.remove('active'));ch.classList.add('active');activeChannel=n;document.getElementById('chatChannelName').innerHTML=getChannelIcon(n)+' #'+activeChannel;const cw=canWriteInChannel(activeChannel);const ie=document.getElementById('chatInput'),sb=document.getElementById('chatSend');ie.placeholder=cw?'Message #'+activeChannel+'...':'Read-only channel';ie.disabled=!cw;sb.disabled=!cw;clearChannelPing(activeChannel);initChat();if(cw)ie.focus()})});
+
 function openChat(){if(!currentUser){showAuth('Chat');return}const ex=tabs.find(t=>t.type==='chat');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'chat',title:'Chat'})}
 function openAdmin(){if(!currentUser){showAuth('Admin');return}if(!['admin','owner'].includes(currentUserRole)){showToast('No permission');return}const ex=tabs.find(t=>t.type==='admin');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'admin',title:'Admin'})}
-function openAI(){}
+function openAI(){if(!currentUser){showAuth('Pixel AI');return}const ex=tabs.find(t=>t.type==='ai');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'ai',title:'Pixel AI'})}
+
 function addAiMessage(role,text){const c=document.getElementById('aiMessages'),el=document.createElement('div');el.className='ai-msg '+role;el.innerHTML='<div class="ai-sender">'+(role==='user'?'YOU':'PIXEL')+'</div>'+escapeHtml(text);c.appendChild(el);c.scrollTop=c.scrollHeight;return el}
-async function sendAi(){const inp=document.getElementById('aiInput'),t=inp.value.trim();if(!t)return;inp.value='';addAiMessage('user',t);aiHistory.push({role:'user',parts:[{text:t}]});const le=document.createElement('div');le.className='ai-loading';le.textContent='Pixel AI is thinking';document.getElementById('aiMessages').appendChild(le);document.getElementById('aiMessages').scrollTop=document.getElementById('aiMessages').scrollHeight;const sb=document.getElementById('aiSend');sb.disabled=true;try{const r=await fetch(GEMINI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_API_KEY},body:JSON.stringify({contents:aiHistory,generationConfig:{temperature:0.7,maxOutputTokens:2048}})});if(!r.ok){const ed=await r.json().catch(()=>({}));throw new Error(ed.error?.message||`HTTP ${r.status}`)}const data=await r.json();const reply=data.candidates?.[0]?.content?.parts?.[0]?.text||'(no response)';le.remove();addAiMessage('assistant',reply);aiHistory.push({role:'model',parts:[{text:reply}]})}catch(err){le.remove();addAiMessage('assistant','Error: '+err.message)}finally{sb.disabled=false;inp.focus()}}
+async function sendAi(){
+  const inp=document.getElementById('aiInput'),t=inp.value.trim();
+  if(!t)return;
+  if(!GEMINI_API_KEY){
+    const entered=(prompt('No Gemini API key found. Paste your key (saved locally in this browser):')||'').trim();
+    if(!entered)return;
+    GEMINI_API_KEY=entered;
+    localStorage.setItem('gemini_key',entered);
+  }
+  inp.value='';
+  addAiMessage('user',t);
+  aiHistory.push({role:'user',parts:[{text:t}]});
+  const le=document.createElement('div');
+  le.className='ai-loading';
+  le.textContent='Pixel AI is thinking';
+  document.getElementById('aiMessages').appendChild(le);
+  document.getElementById('aiMessages').scrollTop=document.getElementById('aiMessages').scrollHeight;
+  const sb=document.getElementById('aiSend');
+  sb.disabled=true;
+  try{
+    const r=await fetch(GEMINI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_API_KEY},body:JSON.stringify({contents:aiHistory,generationConfig:{temperature:0.7,maxOutputTokens:2048}})});
+    if(!r.ok){const ed=await r.json().catch(()=>({}));throw new Error(ed.error?.message||`HTTP ${r.status}`)}
+    const data=await r.json();
+    const reply=data.candidates?.[0]?.content?.parts?.[0]?.text||'(no response)';
+    le.remove();
+    addAiMessage('assistant',reply);
+    aiHistory.push({role:'model',parts:[{text:reply}]});
+  }catch(err){
+    le.remove();
+    addAiMessage('assistant','Error: '+err.message);
+  }finally{
+    sb.disabled=false;
+    inp.focus();
+  }
+}
+
 document.getElementById('aiSend').addEventListener('click',sendAi);
 document.getElementById('aiInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendAi()});
-document.getElementById('chatTile').addEventListener('click',()=>{if(!currentUser){showAuth('Chat');return}const ex=tabs.find(t=>t.type==='chat');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'chat',title:'Chat'})});
-document.getElementById('aiTile').addEventListener('click',()=>{if(!currentUser){showAuth('Pixel AI');return}const ex=tabs.find(t=>t.type==='ai');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'ai',title:'Pixel AI'})});
-document.getElementById('adminTile').addEventListener('click',()=>{if(!currentUser){showAuth('Admin');return}if(!['admin','owner'].includes(currentUserRole)){showToast('No permission');return}const ex=tabs.find(t=>t.type==='admin');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'admin',title:'Admin'})});
+document.getElementById('chatTile').addEventListener('click',openChat);
+document.getElementById('aiTile').addEventListener('click',openAI);
+document.getElementById('adminTile').addEventListener('click',openAdmin);
+
 document.getElementById('announceBtn').addEventListener('click',async()=>{const t=document.getElementById('announceInput').value.trim();if(!t)return;const s=document.getElementById('announceStatus');try{await addDoc(collection(db,'announcements'),{text:t,by:currentUserUsername,createdAt:serverTimestamp()});s.textContent='Done: Announcement sent';document.getElementById('announceInput').value='';showAnnouncement(t)}catch(e){s.textContent='Error: '+e.message}});
 document.getElementById('banBtn').addEventListener('click',async()=>{const n=document.getElementById('banName').value.trim().toLowerCase();if(!n)return;const s=document.getElementById('banStatus');s.textContent='Searching...';try{const us=await getDocs(collection(db,'users'));let f=null;us.forEach(d=>{if(d.data().username?.toLowerCase()===n)f={id:d.id,data:d.data()}});if(!f){s.textContent='User not found';return}if(f.data.role==='owner'){s.textContent='Cannot ban owner';return}if(f.data.role==='admin'&&currentUserRole!=='owner'){s.textContent='Only owner can ban admins';return}await setDoc(doc(db,'bans',f.id),{uid:f.id,username:f.data.username,bannedBy:currentUserUsername,createdAt:serverTimestamp()});s.textContent='Done: Banned '+f.data.username;document.getElementById('banName').value=''}catch(e){s.textContent='Error: '+e.message}});
 document.getElementById('unbanBtn').addEventListener('click',async()=>{const n=document.getElementById('unbanName').value.trim().toLowerCase();if(!n)return;const s=document.getElementById('unbanStatus');s.textContent='Searching...';try{const us=await getDocs(collection(db,'users'));let f=null;us.forEach(d=>{if(d.data().username?.toLowerCase()===n)f={id:d.id,data:d.data()}});if(!f){s.textContent='User not found';return}await deleteDoc(doc(db,'bans',f.id));s.textContent='Done: Unbanned '+f.data.username;document.getElementById('unbanName').value=''}catch(e){s.textContent='Error: '+e.message}});
 document.getElementById('roleBtn').addEventListener('click',async()=>{const n=document.getElementById('roleName').value.trim().toLowerCase(),r=document.getElementById('roleVal').value.trim();if(!n||!r)return;if(!['admin','owner','user'].includes(r)){document.getElementById('roleStatus').textContent='Role must be: admin, owner, or user';return}const s=document.getElementById('roleStatus');s.textContent='Searching...';try{const us=await getDocs(collection(db,'users'));let f=null;us.forEach(d=>{if(d.data().username?.toLowerCase()===n)f={id:d.id,data:d.data()}});if(!f){s.textContent='User not found';return}await setDoc(doc(db,'users',f.id),{role:r},{merge:true});s.textContent='Done: Set '+f.data.username+' to '+r;document.getElementById('roleName').value='';document.getElementById('roleVal').value=''}catch(e){s.textContent='Error: '+e.message}});
+
 function load(r,tabId){if(handleInternalUrl(r))return;const t=normalizeUrl(r);if(!t)return;tabId=tabId||activeTab;const tab=tabs.find(x=>x.id===tabId);if(tab){tab.url=t;tab.title=domain(t);tab.type='url'}else{addTab({type:'url',url:t,title:domain(t)});return}renderTabs();activateTab(tab);showToast('-> '+t)}
-function tick(){const n=new Date();clockEl.textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');dateEl.textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+function tick(){if(!clockEl||!dateEl)return;const n=new Date();clockEl.textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');dateEl.textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
 tick();setInterval(tick,1000);
 frame.addEventListener('load',()=>loader.classList.remove('active'));
 tabAdd.addEventListener('click',()=>addTab({type:'home',title:'New Tab'}));
@@ -368,4 +420,4 @@ document.getElementById('logoBtn').addEventListener('click',()=>{const h=tabs.fi
 renderTabs();activateTab(tabs[0]);
 </script>
 </body>
-</html>   
+</html>
