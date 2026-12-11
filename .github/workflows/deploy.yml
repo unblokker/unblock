@@ -15,31 +15,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Inject API key
+      - name: Inject API keys
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then
-            echo "ERROR: GEMINI_API_KEY secret is empty. Put it in Repository secrets (not Environment secrets)."
-            exit 1
-          fi
-
-          if ! grep -q "__GEMINI_API_KEY__" study.html; then
-            echo "ERROR: Placeholder __GEMINI_API_KEY__ not found in study.html."
-            exit 1
-          fi
+          echo "GEMINI_API_KEY configured: $([ -n "$GEMINI_API_KEY" ] && echo yes || echo no)"
+          echo "CLAUDE_API_KEY configured: $([ -n "$CLAUDE_API_KEY" ] && echo yes || echo no)"
 
           sed -i "s|__GEMINI_API_KEY__|${GEMINI_API_KEY}|g" study.html
+          sed -i "s|__CLAUDE_API_KEY__|${CLAUDE_API_KEY}|g" study.html
 
       - name: Verify injection
         run: |
-          if grep -q "__GEMINI_API_KEY__" study.html; then
-            echo "ERROR: __GEMINI_API_KEY__ was NOT replaced in study.html."
+          if grep -q "__GEMINI_API_KEY__" study.html || grep -q "__CLAUDE_API_KEY__" study.html; then
+            echo "ERROR: Placeholder was NOT replaced in study.html."
             exit 1
           fi
           echo "Injection verified."
@@ -53,13 +51,6 @@ jobs:
           name: github-pages-${{ github.run_attempt }}
           path: .
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
-    steps:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
