@@ -51,17 +51,17 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .btn-ghost{padding:9px 12px;background:rgba(30,30,50,.6);border:1px solid rgba(120,0,255,.2);border-radius:8px;color:#aaa;font-family:inherit;font-size:13px;cursor:pointer;transition:all .25s ease;flex-shrink:0}
 .btn-ghost:hover{border-color:rgba(120,0,255,.5);color:#fff}
 .content{flex:1;position:relative;overflow:hidden;min-height:0}
-.newtab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;z-index:50;transition:opacity .4s ease,transform .4s ease}
+.newtab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 16px;z-index:50;transition:opacity .4s ease,transform .4s ease}
 .newtab.hidden{opacity:0;transform:scale(.96);pointer-events:none}
-.clock{font-size:64px;font-weight:bold;background:linear-gradient(135deg,#a855f7,#6366f1,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:4px}
-.date{font-size:14px;color:#666;letter-spacing:3px;text-transform:uppercase}
+.clock{font-size:clamp(34px,6vw,60px);font-weight:bold;background:linear-gradient(135deg,#a855f7,#6366f1,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:4px;text-align:center;user-select:none}
+.date{font-size:14px;color:#666;letter-spacing:3px;text-transform:uppercase;text-align:center}
 .search-box{width:100%;max-width:520px;position:relative}
 .search-box::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:linear-gradient(90deg,#a855f7,#06b6d4);transition:width .4s cubic-bezier(.4,0,.2,1)}
 .search-box:focus-within::after{width:100%}
 .search-box input{width:100%;padding:13px 18px;background:rgba(30,30,50,.5);border:1px solid rgba(120,0,255,.2);border-radius:12px;color:#e0e0e0;font-family:inherit;font-size:15px;outline:none;transition:all .3s ease}
 .search-box input:focus{border-color:rgba(120,0,255,.6);box-shadow:0 0 30px rgba(124,58,237,.2)}
 .search-box input::placeholder{color:#555}
-.tiles{display:grid;grid-template-columns:repeat(3,90px);gap:16px}
+.tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:16px}
 .tile{width:90px;height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(30,30,50,.4);border:1px solid rgba(120,0,255,.15);border-radius:14px;cursor:pointer;transition:all .25s ease;color:#aaa;font-size:11px}
 .tile:hover{background:rgba(124,58,237,.15);border-color:rgba(120,0,255,.5);transform:translateY(-3px);box-shadow:0 6px 20px rgba(124,58,237,.2)}
 .tile .icon{font-size:30px;display:flex;align-items:center;justify-content:center}
@@ -213,8 +213,8 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 </div>
 <div class="content">
 <div class="newtab" id="newtab">
-<div class="clock">Pixelated</div>
-<div class="date">say pixelated is my glorius king in chat</div>
+<div class="clock">&#9619;&#9618;&#9617; Pixelated</div>
+<div class="date" id="taglineEl">say pixelated is my glorius king in chat</div>
 <div class="search-box"><input type="text" id="homeInput" placeholder="Enter a URL or pixelated://chat" autocomplete="off"></div>
 <div class="tiles">
 <div class="tile" id="chatTile"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Chat</div>
@@ -300,6 +300,11 @@ import{getFirestore,collection,doc,addDoc,getDoc,onSnapshot,query,orderBy,server
 const firebaseConfig={apiKey:"AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8",authDomain:"accountgame-af382.firebaseapp.com",projectId:"accountgame-af382",storageBucket:"accountgame-af382.firebasestorage.app",messagingSenderId:"1082208328031",appId:"1:1082208328031:web:fdf8e550933a83eab07eea",measurementId:"G-CN8REWHRN0"};
 const GEMINI_KEYS="__GEMINI_API_KEY__".split(',').map(k=>k.trim()).filter(k=>k&&k!=="__"+"GEMINI_API_KEY__");
 const CLAUDE_KEYS="__CLAUDE_API_KEY__".split(',').map(k=>k.trim()).filter(k=>k&&k!=="__"+"CLAUDE_API_KEY__");
+
+const taglines=['say pixelated is my glorius king in chat','pixel ai is tuff'];
+const taglineIdx=(parseInt(localStorage.getItem('pixel_tagline_idx')||'-1',10)+1)%taglines.length;
+localStorage.setItem('pixel_tagline_idx',taglineIdx);
+document.getElementById('taglineEl').textContent=taglines[taglineIdx];
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
