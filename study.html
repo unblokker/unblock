@@ -208,14 +208,14 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <div class="bar">
 <span class="logo" id="logoBtn">&#9619;&#9618;&#9617; Pixelated</span>
 <button class="btn-ghost" id="backBtn">&larr;</button>
-<div class="bar-input"><input type="text" id="barInput" placeholder="Enter URL or pixelated://chat" autocomplete="off"></div>
+<div class="bar-input"><input type="text" id="barInput" placeholder="Search DuckDuckGo, enter URL, or pixelated://chat" autocomplete="off"></div>
 <button class="btn" id="goBtn">LOAD</button>
 </div>
 <div class="content">
 <div class="newtab" id="newtab">
 <div class="clock">&#9619;&#9618;&#9617; Pixelated</div>
 <div class="date" id="taglineEl">say pixelated is my glorius king in chat</div>
-<div class="search-box"><input type="text" id="homeInput" placeholder="Enter a URL or pixelated://chat" autocomplete="off"></div>
+<div class="search-box"><input type="text" id="homeInput" placeholder="Search DuckDuckGo, enter URL, or pixelated://chat" autocomplete="off"></div>
 <div class="tiles">
 <div class="tile" id="chatTile"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Chat</div>
 <div class="tile" id="aiTile"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="8" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="13" r="1.5" fill="currentColor" stroke="none"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1.5"/></svg></span>Pixel AI</div>
@@ -345,13 +345,19 @@ const PROXY_PREFIX='https://tool.doriswel.com/sj2/p/en6600sj/c741464u/';
 (function(){const w=document.createElement('iframe');w.style.cssText='position:fixed;width:0;height:0;border:none;opacity:0;pointer-events:none;';w.src='https://tool.doriswel.com';document.body.appendChild(w);setTimeout(()=>{w.remove()},25000)})();
 
 let tabs=[{id:1,url:null,title:'New Tab',type:'home'}],activeTab=1,nextId=2;
-function renderTabs(){tabBar.querySelectorAll('.tab').forEach(t=>t.remove());tabs.forEach(tab=>{const el=document.createElement('div');el.className='tab'+(tab.id===activeTab?' active':'');el.innerHTML='<span class="tab-title">'+tab.title+'</span><span class="tab-close">&times;</span>';el.addEventListener('click',e=>{if(e.target.classList.contains('tab-close'))closeTab(tab.id);else switchTab(tab.id)});tabBar.insertBefore(el,tabAdd)})}
+function renderTabs(){tabBar.querySelectorAll('.tab').forEach(t=>t.remove());tabs.forEach(tab=>{const el=document.createElement('div');el.className='tab'+(tab.id===activeTab?' active':'');el.innerHTML='<span class="tab-title">'+escapeHtml(tab.title)+'</span><span class="tab-close">&times;</span>';el.addEventListener('click',e=>{if(e.target.classList.contains('tab-close'))closeTab(tab.id);else switchTab(tab.id)});tabBar.insertBefore(el,tabAdd)})}
 function addTab(o={}){const id=nextId++;const tab={id,type:o.type||'url',url:o.url||null,title:o.title||'New Tab'};tabs.push(tab);activeTab=id;renderTabs();activateTab(tab);return id}
 function activateTab(tab){document.getElementById('chatPanel').classList.remove('active');document.getElementById('aiPanel').classList.remove('active');document.getElementById('adminPanel').classList.remove('active');wrap.classList.remove('visible');frame.src='about:blank';if(tab.type==='home'){newtab.classList.remove('hidden');barInput.value='';homeInput.focus()}else if(tab.type==='chat'){newtab.classList.add('hidden');document.getElementById('chatPanel').classList.add('active');barInput.value='pixelated://chat';initChat();document.getElementById('chatInput').focus()}else if(tab.type==='ai'){newtab.classList.add('hidden');document.getElementById('aiPanel').classList.add('active');barInput.value='pixelated://ai';document.getElementById('aiInput').focus()}else if(tab.type==='admin'){newtab.classList.add('hidden');document.getElementById('adminPanel').classList.add('active');barInput.value='pixelated://admin'}else if(tab.type==='url'){newtab.classList.add('hidden');wrap.classList.add('visible');loader.classList.add('active');barInput.value=tab.url;frame.src=PROXY_PREFIX+encodeURIComponent(tab.url)}}
 function closeTab(id){const i=tabs.findIndex(t=>t.id===id);if(i===-1)return;tabs.splice(i,1);if(tabs.length===0){tabs.push({id:nextId++,url:null,title:'New Tab',type:'home'});activeTab=tabs[0].id;renderTabs();activateTab(tabs[0])}else if(activeTab===id){activeTab=tabs[Math.min(i,tabs.length-1)].id;renderTabs();activateTab(tabs.find(t=>t.id===activeTab))}else{renderTabs()}}
 function switchTab(id){activeTab=id;renderTabs();const t=tabs.find(t=>t.id===id);if(t)activateTab(t)}
-function domain(u){try{return new URL(u).hostname.replace('www.','')}catch{return u}}
-function normalizeUrl(r){let u=r.trim();if(!u)return null;if(!/^https?:\/\//i.test(u))u='https://'+u;return u}
+function tabTitle(u){try{const p=new URL(u);if(p.hostname.replace('www.','')==='duckduckgo.com'&&p.searchParams.get('q'))return p.searchParams.get('q');return p.hostname.replace('www.','')}catch{return u}}
+function normalizeUrl(r){
+  const u=r.trim();
+  if(!u)return null;
+  if(/^https?:\/\//i.test(u))return u;
+  const isSite=!/\s/.test(u)&&(/^localhost(:\d+)?([/?#].*)?$/i.test(u)||/^([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?([/?#].*)?$/i.test(u)||/^\d{1,3}(\.\d{1,3}){3}(:\d+)?([/?#].*)?$/i.test(u));
+  return isSite?'https://'+u:'https://duckduckgo.com/?q='+encodeURIComponent(u);
+}
 function showToast(m,ms=3000){toast.textContent=m;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),ms)}
 function handleInternalUrl(r){const u=r.trim().toLowerCase();if(u==='pixelated://chat'||u==='pixelated:///chat'){openChat();return true}if(u==='pixelated://ai'||u==='pixelated:///ai'){openAI();return true}if(u==='pixelated://admin'||u==='pixelated:///admin'){openAdmin();return true}return false}
 
@@ -463,7 +469,7 @@ document.getElementById('banBtn').addEventListener('click',async()=>{const n=doc
 document.getElementById('unbanBtn').addEventListener('click',async()=>{const n=document.getElementById('unbanName').value.trim().toLowerCase();if(!n)return;const s=document.getElementById('unbanStatus');s.textContent='Searching...';try{const us=await getDocs(collection(db,'users'));let f=null;us.forEach(d=>{if(d.data().username?.toLowerCase()===n)f={id:d.id,data:d.data()}});if(!f){s.textContent='User not found';return}await deleteDoc(doc(db,'bans',f.id));s.textContent='Done: Unbanned '+f.data.username;document.getElementById('unbanName').value=''}catch(e){s.textContent='Error: '+e.message}});
 document.getElementById('roleBtn').addEventListener('click',async()=>{const n=document.getElementById('roleName').value.trim().toLowerCase(),r=document.getElementById('roleVal').value.trim();if(!n||!r)return;if(!['admin','owner','user'].includes(r)){document.getElementById('roleStatus').textContent='Role must be: admin, owner, or user';return}const s=document.getElementById('roleStatus');s.textContent='Searching...';try{const us=await getDocs(collection(db,'users'));let f=null;us.forEach(d=>{if(d.data().username?.toLowerCase()===n)f={id:d.id,data:d.data()}});if(!f){s.textContent='User not found';return}await setDoc(doc(db,'users',f.id),{role:r},{merge:true});s.textContent='Done: Set '+f.data.username+' to '+r;document.getElementById('roleName').value='';document.getElementById('roleVal').value=''}catch(e){s.textContent='Error: '+e.message}});
 
-function load(r,tabId){if(handleInternalUrl(r))return;const t=normalizeUrl(r);if(!t)return;tabId=tabId||activeTab;const tab=tabs.find(x=>x.id===tabId);if(tab){tab.url=t;tab.title=domain(t);tab.type='url'}else{addTab({type:'url',url:t,title:domain(t)});return}renderTabs();activateTab(tab);showToast('-> '+t)}
+function load(r,tabId){if(handleInternalUrl(r))return;const t=normalizeUrl(r);if(!t)return;tabId=tabId||activeTab;const tab=tabs.find(x=>x.id===tabId);if(tab){tab.url=t;tab.title=tabTitle(t);tab.type='url'}else{addTab({type:'url',url:t,title:tabTitle(t)});return}renderTabs();activateTab(tab);showToast('-> '+t)}
 function tick(){if(!clockEl||!dateEl)return;const n=new Date();clockEl.textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');dateEl.textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
 tick();setInterval(tick,1000);
 frame.addEventListener('load',()=>loader.classList.remove('active'));
